@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>阿齊的會考衝刺紀錄</title>
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #f3f4f6;
+            --accent-color: #ef4444;
+            --text-color: #1f2937;
+            --border-radius: 8px;
+        }
+
+        body {
+            font-family: 'Segoe UI', "Microsoft JhengHei", sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f9fafb;
+            color: var(--text-color);
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        /* 倒數計時區塊 */
+        .countdown-box {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            color: white;
+            padding: 20px;
+            border-radius: var(--border-radius);
+            text-align: center;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .countdown-title {
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+            opacity: 0.9;
+        }
+
+        .countdown-days {
+            font-size: 2.5rem;
+            font-weight: bold;
+        }
+
+        .countdown-sub {
+            font-size: 0.9rem;
+            margin-top: 5px;
+            opacity: 0.8;
+        }
+
+        /* 輸入表單區塊 */
+        .input-card {
+            background: white;
+            padding: 20px;
+            border-radius: var(--border-radius);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            margin-bottom: 25px;
+            border-left: 5px solid var(--primary-color);
+        }
+
+        h2 { margin-top: 0; color: var(--primary-color); font-size: 1.3rem; }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            align-items: end;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #4b5563;
+        }
+
+        input, select {
+            padding: 10px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 1rem;
+            width: 100%;
+            box-sizing: border-box; /* 確保 padding 不會撐開寬度 */
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            ring: 2px solid var(--primary-color);
+        }
+
+        .btn-group {
+            grid-column: 1 / -1;
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: opacity 0.2s;
+            flex: 1;
+        }
+
+        #saveBtn { background-color: var(--primary-color); color: white; }
+        #cancelBtn { background-color: #9ca3af; color: white; display: none; }
+        button:hover { opacity: 0.9; }
+
+        /* 列表顯示區塊 */
+        .list-container {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        /* 電腦版表格樣式 */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        thead { background-color: #f3f4f6; }
+        th, td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #e5e7eb; }
+        th { font-weight: 600; color: #374151; }
+        
+        .action-btns { display: flex; gap: 8px; }
+        .edit-btn { background-color: #f59e0b; color: white; padding: 5px 10px; font-size: 0.85rem; }
+        .del-btn { background-color: #ef4444; color: white; padding: 5px 10px; font-size: 0.85rem; }
+
+        /* 手機版樣式 (Card View) */
+        @media (max-width: 768px) {
+            .countdown-days { font-size: 2rem; }
+            
+            /* 隱藏表格頭部 */
+            thead { display: none; }
+            
+            /* 將表格列轉為卡片 */
+            tr {
+                display: block;
+                border-bottom: 1px solid #e5e7eb;
+                padding: 15px;
+                position: relative;
+            }
+            
+            td {
+                display: block;
+                padding: 5px 0;
+                border: none;
+                text-align: right; /* 內容靠右 */
+                position: relative;
+                padding-left: 40%; /* 留空間給標籤 */
+            }
+
+            /* 偽元素製作標籤 */
+            td::before {
+                content: attr(data-label);
+                position: absolute;
+                left: 0;
+                width: 35%;
+                font-weight: 600;
+                text-align: left;
+                color: #6b7280;
+            }
+
+            /* 操作按鈕特別處理 */
+            td:last-child {
+                text-align: right;
+                padding-left: 0;
+                margin-top: 10px;
+                border-top: 1px dashed #e5e7eb;
+                padding-top: 10px;
+            }
+            td:last-child::before { display: none; }
+
+            .form-grid { grid-template-columns: 1fr; }
+        }
+
+        .loading { text-align: center; padding: 20px; color: #6b7280; }
+        .subject-tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            color: white;
+            background-color: #6b7280;
+        }
+        /* 科目顏色 */
+        .tag-國文 { background-color: #be123c; } /* 紅色系 */
+        .tag-英語 { background-color: #1d4ed8; } /* 藍色系 */
+        .tag-數學 { background-color: #047857; } /* 綠色系 */
+        .tag-生物 { background-color: #65a30d; } /* 草綠 */
+        .tag-理化 { background-color: #7c3aed; } /* 紫色 */
+        .tag-地科 { background-color: #0891b2; } /* 青色 */
+        .tag-歷史 { background-color: #b45309; } /* 棕色 */
+        .tag-地理 { background-color: #059669; } /* 翠綠 */
+        .tag-公民 { background-color: #db2777; } /* 粉紅 */
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="countdown-box">
+        <div class="countdown-title">距離 115 年會考 (5/16) 還有</div>
+        <div class="countdown-days" id="daysLeft">計算中...</div>
+        <div class="countdown-sub">加油！堅持就是勝利！</div>
+    </div>
+
+    <div class="input-card">
+        <h2>✏️ 紀錄今天的努力</h2>
+        <div class="form-grid">
+            <div class="form-group">
+                <label>日期</label>
+                <input type="date" id="dateInput">
+            </div>
+            
+            <div class="form-group">
+                <label>科目</label>
+                <select id="subjectInput" onchange="updateVolumeOptions()">
+                    <option value="國文">國文</option>
+                    <option value="英語">英語</option>
+                    <option value="數學">數學</option>
+                    <option value="生物">生物</option>
+                    <option value="理化">理化</option>
+                    <option value="地科">地科</option>
+                    <option value="歷史">歷史</option>
+                    <option value="地理">地理</option>
+                    <option value="公民">公民</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>冊別/範圍</label>
+                <select id="volumeInput">
+                    </select>
+            </div>
+
+            <div class="form-group full-width">
+                <label>讀書教材 / 進度詳情</label>
+                <input type="text" id="materialInput" placeholder="例如：複習講義 p.20-25 或 第3課單字">
+            </div>
+
+            <div class="btn-group">
+                <button id="saveBtn" onclick="saveData()">儲存紀錄</button>
+                <button id="cancelBtn" onclick="resetForm()">取消編輯</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="list-container">
+        <table id="dataTable">
+            <thead>
+                <tr>
+                    <th width="15%">日期</th>
+                    <th width="10%">科目</th>
+                    <th width="10%">冊別</th>
+                    <th width="45%">內容</th>
+                    <th width="20%">操作</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody">
+                <tr><td colspan="5" class="loading">正在載入資料...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js";
+    import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, doc, deleteDoc, updateDoc } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore.js";
+
+    // Firebase 設定
+    const firebaseConfig = {
+        apiKey: "AIzaSyDibLQUBec_kjKfPZAEgqPvzvDnQ6nsy8Q",
+        authDomain: "read-5dc08.firebaseapp.com",
+        projectId: "read-5dc08",
+        storageBucket: "read-5dc08.firebasestorage.app",
+        messagingSenderId: "855955301381",
+        appId: "1:855955301381:web:8e4565294d829744cc286c",
+        measurementId: "G-0JV0EKV8ZX"
+    };
+
+    // 初始化 Firebase
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const collectionName = "aqi_study_log"; // 資料庫集合名稱
+
+    let currentEditId = null; // 用來追蹤目前是否在編輯模式
+
+    // 全域變數掛載 (讓 HTML onclick 呼叫得到)
+    window.saveData = saveData;
+    window.deleteData = deleteData;
+    window.editData = editData;
+    window.resetForm = resetForm;
+    window.updateVolumeOptions = updateVolumeOptions;
+
+    // 1. 倒數計時邏輯
+    function updateCountdown() {
+        const examDate = new Date('2026-05-16T00:00:00');
+        const now = new Date();
+        const diff = examDate - now;
+        const days = Math.ceil(diff / (1000 * 60 * 60 * 24));
+        
+        const el = document.getElementById('daysLeft');
+        if (days > 0) {
+            el.textContent = `${days} 天`;
+        } else if (days === 0) {
+            el.textContent = "就是今天！";
+        } else {
+            el.textContent = "會考已結束";
+        }
+    }
+
+    // 2. 冊別邏輯控制
+    function updateVolumeOptions() {
+        const subject = document.getElementById('subjectInput').value;
+        const volumeSelect = document.getElementById('volumeInput');
+        volumeSelect.innerHTML = ''; // 清空
+
+        let start = 1, end = 6;
+
+        if (subject === '生物') { end = 2; }
+        else if (subject === '理化') { start = 3; end = 6; }
+        else if (subject === '地科') { start = 5; end = 6; }
+
+        for (let i = start; i <= end; i++) {
+            const opt = document.createElement('option');
+            opt.value = `第 ${i} 冊`;
+            opt.textContent = `第 ${i} 冊`;
+            volumeSelect.appendChild(opt);
+        }
+        
+        // 額外選項
+        const optAll = document.createElement('option');
+        optAll.value = "總複習";
+        optAll.textContent = "總複習";
+        volumeSelect.appendChild(optAll);
+    }
+
+    // 3. 儲存資料 (新增 或 更新)
+    async function saveData() {
+        const date = document.getElementById('dateInput').value;
+        const subject = document.getElementById('subjectInput').value;
+        const volume = document.getElementById('volumeInput').value;
+        const material = document.getElementById('materialInput').value;
+        const btn = document.getElementById('saveBtn');
+
+        if (!date || !material) {
+            alert('請填寫日期和讀書教材內容喔！');
+            return;
+        }
+
+        btn.disabled = true;
+        btn.textContent = "處理中...";
+
+        try {
+            if (currentEditId) {
+                // 更新模式
+                const docRef = doc(db, collectionName, currentEditId);
+                await updateDoc(docRef, {
+                    date, subject, volume, material,
+                    timestamp: new Date(date).getTime() // 用於排序
+                });
+                alert('修改完成！');
+            } else {
+                // 新增模式
+                await addDoc(collection(db, collectionName), {
+                    date, subject, volume, material,
+                    timestamp: new Date(date).getTime()
+                });
+                // 不用 alert，直接清空比較順手
+            }
+            resetForm();
+        } catch (e) {
+            console.error("Error: ", e);
+            alert("儲存失敗，請檢查網路或權限。");
+        } finally {
+            btn.disabled = false;
+        }
+    }
+
+    // 4. 監聽資料變化 (讀取與即時更新)
+    const q = query(collection(db, collectionName), orderBy("date", "desc"));
+    onSnapshot(q, (querySnapshot) => {
+        const tbody = document.getElementById('tableBody');
+        tbody.innerHTML = ''; // 清空
+
+        if (querySnapshot.empty) {
+            tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:20px;">目前還沒有紀錄，快去唸書吧！💪</td></tr>';
+            return;
+        }
+
+        querySnapshot.forEach((doc) => {
+            const data = doc.data();
+            const id = doc.id;
+            
+            // 處理資料顯示，如果是 undefined 則顯示空字串
+            const dateStr = data.date || "";
+            const subjectStr = data.subject || "";
+            const volStr = data.volume || "";
+            const matStr = data.material || "";
+
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td data-label="日期">${dateStr}</td>
+                <td data-label="科目"><span class="subject-tag tag-${subjectStr}">${subjectStr}</span></td>
+                <td data-label="冊別">${volStr}</td>
+                <td data-label="讀書教材">${matStr}</td>
+                <td data-label="操作">
+                    <div class="action-btns">
+                        <button class="edit-btn" onclick="editData('${id}', '${dateStr}', '${subjectStr}', '${volStr}', '${matStr}')">編輯</button>
+                        <button class="del-btn" onclick="deleteData('${id}')">刪除</button>
+                    </div>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+    });
+
+    // 5. 編輯功能
+    function editData(id, date, subject, volume, material) {
+        currentEditId = id;
+        document.getElementById('dateInput').value = date;
+        document.getElementById('subjectInput').value = subject;
+        
+        // 先觸發冊別更新，不然 volume 可能選不到值
+        updateVolumeOptions();
+        
+        // 稍微延遲一下確保 options 生成後再賦值 (雖然同步執行通常不需要，但保險起見)
+        setTimeout(() => {
+            document.getElementById('volumeInput').value = volume;
+        }, 0);
+
+        document.getElementById('materialInput').value = material;
+        
+        document.getElementById('saveBtn').textContent = "確認修改";
+        document.getElementById('cancelBtn').style.display = "block";
+        
+        // 滾動到最上方
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        
+        // 特效：提示正在編輯
+        document.querySelector('.input-card').style.borderLeftColor = "#f59e0b";
+    }
+
+    // 6. 刪除功能
+    async function deleteData(id) {
+        if (confirm('確定要刪除這筆讀書紀錄嗎？')) {
+            try {
+                await deleteDoc(doc(db, collectionName, id));
+            } catch (e) {
+                alert('刪除失敗');
+            }
+        }
+    }
+
+    // 7. 重置表單
+    function resetForm() {
+        currentEditId = null;
+        document.getElementById('dateInput').value = new Date().toISOString().split('T')[0];
+        document.getElementById('materialInput').value = '';
+        document.getElementById('saveBtn').textContent = "儲存紀錄";
+        document.getElementById('cancelBtn').style.display = "none";
+        document.querySelector('.input-card').style.borderLeftColor = "var(--primary-color)";
+        
+        // 重置為預設
+        document.getElementById('subjectInput').selectedIndex = 0;
+        updateVolumeOptions();
+    }
+
+    // 初始化執行
+    updateCountdown();
+    updateVolumeOptions();
+    // 預設日期為今天
+    document.getElementById('dateInput').value = new Date().toISOString().split('T')[0];
+
+</script>
+</body>
+</html>

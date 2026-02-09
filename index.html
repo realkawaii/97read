@@ -198,6 +198,7 @@
         .tag-歷史 { background-color: #b45309; } 
         .tag-地理 { background-color: #059669; } 
         .tag-公民 { background-color: #db2777; } 
+        .tag-今日計畫 { background-color: #f97316; } /* 新增：橘色 */
     </style>
 </head>
 <body>
@@ -218,8 +219,9 @@
 
         <div class="form-grid">
             <div class="form-group">
-                <label>科目</label>
+                <label>科目 / 項目</label>
                 <select id="subjectInput" onchange="updateVolumeOptions()">
+                    <option value="今日計畫" style="font-weight:bold; color:#f97316;">★ 今日計畫</option>
                     <option value="國文">國文</option>
                     <option value="英語">英語</option>
                     <option value="數學">數學</option>
@@ -239,8 +241,8 @@
             </div>
 
             <div class="form-group full-width">
-                <label>讀書教材 / 進度詳情</label>
-                <input type="text" id="materialInput" placeholder="例如：複習講義 p.20-25 或 第3課單字">
+                <label>內容詳情</label>
+                <input type="text" id="materialInput" placeholder="例如：複習講義 p.20-25 或 預計完成進度">
             </div>
 
             <div class="btn-group">
@@ -255,10 +257,10 @@
             <thead>
                 <tr>
                     <th width="20%">日期</th>
-                    <th width="10%">科目</th>
-                    <th width="10%">冊別</th>
-                    <th width="40%">內容</th>
-                    <th width="20%">操作</th>
+                    <th width="15%">科目</th>
+                    <th width="15%">冊別</th>
+                    <th width="35%">內容</th>
+                    <th width="15%">操作</th>
                 </tr>
             </thead>
             <tbody id="tableBody">
@@ -319,6 +321,9 @@
         else countEl.textContent = "會考已結束";
 
         document.getElementById('todayDisplay').textContent = getChineseDateString(now);
+        
+        // 預設選回第一個(今日計畫)並更新冊別
+        document.getElementById('subjectInput').selectedIndex = 0;
         updateVolumeOptions();
     }
 
@@ -327,9 +332,16 @@
         const subject = document.getElementById('subjectInput').value;
         const volumeSelect = document.getElementById('volumeInput');
         
-        // 記錄當前選的值，以便在重新生成選項後嘗試恢復
-        const currentValue = volumeSelect.value;
         volumeSelect.innerHTML = '';
+
+        // 如果是今日計畫，可能不需要冊別，這裡提供一個「無」或通用選項
+        if (subject === '今日計畫') {
+            const opt = document.createElement('option');
+            opt.value = "-"; // 顯示為橫線或空
+            opt.textContent = "無 / 通用";
+            volumeSelect.appendChild(opt);
+            return; // 結束函式，不產生後面的冊別
+        }
 
         let start = 1, end = 6;
         if (subject === '生物') { end = 2; }
@@ -349,7 +361,7 @@
         volumeSelect.appendChild(optAll);
     }
 
-    // 3. 儲存資料 (新增 或 更新)
+    // 3. 儲存資料
     async function saveData() {
         const subject = document.getElementById('subjectInput').value;
         const volume = document.getElementById('volumeInput').value;
@@ -357,7 +369,7 @@
         const btn = document.getElementById('saveBtn');
 
         if (!material) {
-            alert('請填寫讀書教材內容喔！');
+            alert('請填寫內容詳情喔！');
             return;
         }
 
@@ -367,12 +379,10 @@
         try {
             if (currentEditId) {
                 // --- 編輯模式 ---
-                // 只更新 科目、冊別、內容，不更新日期
                 const docRef = doc(db, collectionName, currentEditId);
                 await updateDoc(docRef, {
                     subject, volume, material
                 });
-                // alert("修改成功！"); // 保持流暢，可不彈窗
             } else {
                 // --- 新增模式 ---
                 const today = new Date();
@@ -398,26 +408,20 @@
     function editData(id, subject, volume, material) {
         currentEditId = id;
         
-        // 填入資料
         document.getElementById('subjectInput').value = subject;
         
         // 更新冊別選單並填入值
         updateVolumeOptions();
-        // 這裡需要用 setTimeout 確保 UI 更新後再選值，或是直接設定
         const volSelect = document.getElementById('volumeInput');
-        // 檢查該冊別是否在目前的選項中（例如從數學切換到理化，可能有些冊別不見）
-        // 但因為我們同時設定了 subject，所以邏輯上選項會是正確的
         volSelect.value = volume; 
 
         document.getElementById('materialInput').value = material;
 
-        // 改變 UI 狀態
         document.getElementById('saveBtn').textContent = "確認修改";
-        document.getElementById('cancelBtn').style.display = "block"; // 顯示取消按鈕
+        document.getElementById('cancelBtn').style.display = "block";
         document.getElementById('formTitle').textContent = "✏️ 編輯紀錄";
-        document.getElementById('inputCard').classList.add('editing'); // 加黃色邊框
+        document.getElementById('inputCard').classList.add('editing');
 
-        // 滾動到最上方
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -430,7 +434,7 @@
         document.getElementById('formTitle').textContent = "✏️ 紀錄今天的努力";
         document.getElementById('inputCard').classList.remove('editing');
 
-        // 重置為預設科目
+        // 重置為預設
         document.getElementById('subjectInput').selectedIndex = 0;
         updateVolumeOptions();
     }
@@ -471,7 +475,6 @@
     // 7. 刪除功能
     async function deleteData(id) {
         if (confirm('確定要刪除這筆紀錄嗎？')) {
-            // 如果正在編輯這筆資料，先取消編輯
             if (currentEditId === id) {
                 resetForm();
             }
